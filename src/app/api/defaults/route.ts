@@ -9,7 +9,7 @@ import { createLogger } from "@/lib/logger"
 import { z } from "zod"
 import { BADGE_STYLES, RANKING_BADGE_STYLES } from "@/lib/badge-styles"
 import { readJsonBody, BodyTooLargeError, DEFAULT_MAX_BODY_BYTES } from "@/lib/read-body"
-import { envWithFallback } from "@/lib/env-compat"
+
 
 export const dynamic = "force-dynamic"
 
@@ -53,16 +53,8 @@ const defaultsSchema = z.object({
   catalogRenames: z.record(z.string().max(80), z.string().max(100)).optional(),
 })
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   const d = getServerDefaults()
-  if (checkAdminToken(req)) {
-    const serverKeys = {
-      tmdbKey: envWithFallback("TMDB_KEY") || process.env.TMDB_API_KEY || "",
-      mdblistApiKey: envWithFallback("MDBLIST_KEY") || process.env.MDBLIST_API_KEY || "",
-      tvdbApiKey: envWithFallback("TVDB_API_KEY") || process.env.TVDB_API_KEY || "",
-    }
-    return Response.json({ ...d, serverKeys })
-  }
   return Response.json({ ...d })
 }
 

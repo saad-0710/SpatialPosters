@@ -514,31 +514,7 @@ export function usePictorium(): PictoriumCtx {
     const savedTheme = safeGetItem("pictorium_theme")
     if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme)
 
-    // Se sul dispositivo corrente alcune chiavi sono vuote, interroga /api/defaults
-    // per prelevare le chiavi configurate sul server e pre-popolare il client
-    fetch("/api/defaults")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data?.serverKeys) return
-        const { tmdbKey, mdblistApiKey: mdblistKey, tvdbApiKey: tvdbKey } = data.serverKeys
-        if (!savedTmdb && tmdbKey) {
-          setTmdbKeyState(tmdbKey)
-          setTmdbKeyInput(tmdbKey)
-          safeSetItem("tmdb_key", tmdbKey)
-        }
-        if (!savedMdblist && mdblistKey) {
-          setMdblistApiKey(mdblistKey)
-          safeSetItem("mdblist_key", mdblistKey)
-        }
-        if (!savedTvdb && tvdbKey) {
-          setTvdbApiKey(tvdbKey)
-          safeSetItem("tvdb_key", tvdbKey)
-        }
-      })
-      .catch(() => {
-        /* ignore network errors on init */
-      })
-  }, [safeGetItem, safeSetItem])
+     [safeGetItem, safeSetItem])
 
   useEffect(() => {
     document.documentElement.classList.toggle("light-mode", theme === "light")

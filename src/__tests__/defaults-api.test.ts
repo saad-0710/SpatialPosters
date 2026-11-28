@@ -83,3 +83,27 @@ describe("PUT /api/defaults", () => {
     expect(body.gradientHeight).toBe(55)
   })
 })
+
+
+describe("GET /api/defaults", () => {
+  it("does not return configured server API keys", async () => {
+    const previousTmdbKey = process.env.TMDB_API_KEY
+    const previousMdblistKey = process.env.MDBLIST_API_KEY
+    process.env.TMDB_API_KEY = "server-tmdb-secret"
+    process.env.MDBLIST_API_KEY = "server-mdblist-secret"
+
+    try {
+      const res = await GET(new Request("http://localhost:3000/api/defaults") as unknown as NextRequest)
+      const body = await res.text()
+
+      expect(body).not.toContain("server-tmdb-secret")
+      expect(body).not.toContain("server-mdblist-secret")
+      expect(body).not.toContain("serverKeys")
+    } finally {
+      if (previousTmdbKey === undefined) delete process.env.TMDB_API_KEY
+      else process.env.TMDB_API_KEY = previousTmdbKey
+      if (previousMdblistKey === undefined) delete process.env.MDBLIST_API_KEY
+      else process.env.MDBLIST_API_KEY = previousMdblistKey
+    }
+  })
+})

@@ -56,12 +56,14 @@ describe("SearchBar", () => {
     expect(onSearch).toHaveBeenCalledWith("Inception")
   })
 
-  it("disables search button without tmdbKey", () => {
-    renderWithCtx(<SearchBar tmdbKey="" value="test" onChange={() => {}} onSearch={() => {}} />)
-    const buttons = screen.getAllByRole("button")
-    buttons.forEach((btn) => {
-      expect(btn).toBeDisabled()
-    })
+  it("allows server-backed search without a client tmdbKey", async () => {
+    const user = userEvent.setup()
+    const onSearch = vi.fn()
+    renderWithCtx(<SearchBar tmdbKey="" value="test" onChange={() => {}} onSearch={onSearch} />)
+    const searchButton = screen.getByLabelText("ui.searchButton")
+    expect(searchButton).toBeEnabled()
+    await user.click(searchButton)
+    expect(onSearch).toHaveBeenCalledWith("test")
   })
 
   it("shows error indicator when error prop is set", () => {

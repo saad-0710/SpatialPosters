@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server"
-import { searchMulti, type TMDBMediaResult } from "@/lib/tmdb"
+import { searchMulti, resolveRequestApiKey, type TMDBMediaResult } from "@/lib/tmdb"
 import { rateLimit, rateLimitKey, rateLimitResponse } from "@/lib/rate-limit"
 import { cacheGet, cacheSet } from "@/lib/cache"
 import { jsonGzip } from "@/lib/json-response"
@@ -10,9 +10,12 @@ export async function GET(req: NextRequest) {
   const rawQuery = req.nextUrl.searchParams.get("q")
   const query = rawQuery ? rawQuery.trim().slice(0, 100) : null
   const language = req.nextUrl.searchParams.get("language") || "it-IT"
-  const apiKey = req.nextUrl.searchParams.get("api_key") || undefined
-  const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10)
   const acceptEncoding = req.headers.get("accept-encoding")
+  const apiKey = resolveRequestApiKey(req)
+  if (!apiKey) {
+    return jsonGzip({ results: [], total_results: 0, total_pages: 0, error: "TMDB API key is not configured on the server" }, 503, { "Cache-Control": "no-store" }, acceptEncoding)
+  }
+  const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10)
   if (!query || query.length < 2) {
     return jsonGzip({ results: [], total_results: 0, total_pages: 0 }, 200, undefined, acceptEncoding)
   }

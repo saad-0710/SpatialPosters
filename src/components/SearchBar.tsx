@@ -23,7 +23,6 @@ interface Props {
 }
 
 export function SearchBar({
-  tmdbKey,
   onSearch,
   onSelectResult,
   large,
@@ -52,7 +51,7 @@ export function SearchBar({
   // Debounced live search autocomplete
   useEffect(() => {
     const trimmed = text.trim()
-    if (trimmed.length < 2 || !tmdbKey) {
+    if (trimmed.length < 2) {
       setLiveResults([])
       setLiveLoading(false)
       return
@@ -62,7 +61,7 @@ export function SearchBar({
     const timer = setTimeout(async () => {
       try {
         const data = await http<{ results: SearchResult[] }>(
-          `/api/tmdb/search?q=${encodeURIComponent(trimmed)}&language=${lang}&api_key=${tmdbKey}&page=1`,
+          `/api/tmdb/search?q=${encodeURIComponent(trimmed)}&language=${lang}&page=1`,
           { timeout: 8000 }
         )
         setLiveResults((data.results || []).slice(0, 5))
@@ -74,7 +73,7 @@ export function SearchBar({
     }, 220)
 
     return () => clearTimeout(timer)
-  }, [text, tmdbKey, lang])
+  }, [text, lang])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -111,7 +110,7 @@ export function SearchBar({
 
   const handleFullSearch = (queryToSearch?: string) => {
     const q = queryToSearch || text
-    if (q.trim().length >= 2 && tmdbKey) {
+    if (q.trim().length >= 2) {
       if (blurTimerRef.current) clearTimeout(blurTimerRef.current)
       setFocused(false)
       onSearch(q)
@@ -158,7 +157,7 @@ export function SearchBar({
             }, 200)
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && trimmedText.length >= 2 && tmdbKey) {
+            if (e.key === "Enter" && trimmedText.length >= 2) {
               handleFullSearch(text)
             } else if (e.key === "Escape") {
               setFocused(false)
@@ -184,7 +183,6 @@ export function SearchBar({
             aria-label={t("ui.searchButton")}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleFullSearch(text)}
-            disabled={!tmdbKey}
             className="shrink-0 w-8 sm:w-9 h-8 sm:h-9 mr-1.5 flex items-center justify-center rounded-full tactile-btn disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />

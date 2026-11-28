@@ -27,7 +27,7 @@ function writeRecentSearches(searches: string[]): void {
   }
 }
 
-export function useSearch(tmdbKey: string, lang: string) {
+export function useSearch(_tmdbKey: string, lang: string) {
   const toast = useToast()
   const toastRef = useRef(toast)
   toastRef.current = toast
@@ -54,7 +54,7 @@ export function useSearch(tmdbKey: string, lang: string) {
 
   const doSearch = useCallback(async (q?: string, page = 1) => {
     const searchQuery = q ?? query
-    if (searchQuery.length < 2 || !tmdbKey) return
+    if (searchQuery.length < 2) return
     const rev = ++revRef.current
     abortRef.current?.abort()
     const controller = new AbortController()
@@ -66,7 +66,7 @@ export function useSearch(tmdbKey: string, lang: string) {
     }
     try {
       const data = await http<{ results: SearchResult[]; total_results: number; total_pages: number }>(
-        `/api/tmdb/search?q=${encodeURIComponent(searchQuery)}&language=${lang}&api_key=${tmdbKey}&page=${page}`,
+        `/api/tmdb/search?q=${encodeURIComponent(searchQuery)}&language=${lang}&page=${page}`,
         { timeout: 15000, signal: controller.signal }
       )
       if (rev !== revRef.current) return
@@ -88,7 +88,7 @@ export function useSearch(tmdbKey: string, lang: string) {
     } finally {
       if (rev === revRef.current) setSearching(false)
     }
-  }, [query, tmdbKey, lang])
+  }, [query, lang])
 
   const loadMoreRef = useRef(false)
   const loadMore = useCallback(async () => {
